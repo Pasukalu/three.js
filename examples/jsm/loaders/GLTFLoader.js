@@ -2591,6 +2591,13 @@ function createPrimitiveKey( primitiveDef ) {
 
 	}
 
+	// Primitive extras are stored on the cached geometry's userData.
+	if ( primitiveDef.extras !== undefined ) {
+
+		geometryKey += ':extras:' + JSON.stringify( primitiveDef.extras );
+
+	}
+
 	return geometryKey;
 
 }

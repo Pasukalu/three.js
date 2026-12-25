@@ -150,6 +150,26 @@ export default QUnit.module( 'Addons', () => {
 
 			} );
 
+			QUnit.test( 'cached geometries preserve primitive extras', async ( assert ) => {
+
+				const primitives = [ { label: 'A' }, { label: 'B' }, { label: 'A' }, undefined ].map( extras => ( {
+					mode: 0, attributes: { POSITION: 0 }, extras
+				} ) );
+				const { scene } = await new GLTFLoader().parseAsync( {
+					asset: { version: '2.0' },
+					scenes: [ { nodes: [ 0 ] } ],
+					nodes: [ { mesh: 0 } ],
+					meshes: [ { primitives } ],
+					accessors: [ { type: 'VEC3', componentType: FLOAT, count: 1, min: [ 0, 0, 0 ], max: [ 0, 0, 0 ] } ]
+				}, '' );
+
+				const geometries = scene.children[ 0 ].children.map( child => child.geometry );
+				assert.deepEqual( geometries.map( geometry => geometry.userData.label ), [ 'A', 'B', 'A', undefined ], 'Each primitive keeps its own label' );
+				assert.strictEqual( geometries[ 0 ], geometries[ 2 ], 'Matching extras reuse the geometry' );
+				assert.strictEqual( geometries[ 0 ].attributes.position, geometries[ 1 ].attributes.position, 'Different extras still share the position attribute' );
+
+			} );
+
 			QUnit.test( 'CUBICSPLINE animations can be made additive at an interpolated frame', async ( assert ) => {
 
 				const buffer = new Float32Array( [
